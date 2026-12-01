@@ -1,0 +1,35 @@
+# web: one nginx pod, pinned to lb1-worker, that answers with its name and the client IP it sees.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "pod=$hostname client=$remote_addr\n"; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: lb1-worker}
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  type: LoadBalancer
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: 80}]

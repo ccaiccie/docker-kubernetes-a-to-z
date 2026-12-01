@@ -1,0 +1,20 @@
+# Prints a reason, then exits with an error. Every restart is a new container with fresh logs.
+apiVersion: v1
+kind: Pod
+metadata: {name: crasher}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, 'echo "starting attempt at $(date +%s)"; echo "FATAL: config file /etc/app.conf not found" >&2; exit 3']
+---
+# The same crash, but the container's last log lines become its termination message.
+apiVersion: v1
+kind: Pod
+metadata: {name: crasher-msg}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, 'echo "FATAL: config file /etc/app.conf not found" >&2; exit 3']
+      terminationMessagePolicy: FallbackToLogsOnError

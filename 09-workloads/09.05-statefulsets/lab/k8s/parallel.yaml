@@ -1,0 +1,42 @@
+# The same idea with podManagementPolicy: Parallel and PVCs deleted with the StatefulSet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: fast
+spec:
+  clusterIP: None
+  selector: {app: fast}
+  ports: [{port: 8080}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: fast
+spec:
+  serviceName: fast
+  replicas: 3
+  podManagementPolicy: Parallel
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+    whenScaled: Retain
+  selector:
+    matchLabels: {app: fast}
+  template:
+    metadata:
+      labels: {app: fast}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: app
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]
+          volumeMounts: [{name: data, mountPath: /data}]
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 64Mi

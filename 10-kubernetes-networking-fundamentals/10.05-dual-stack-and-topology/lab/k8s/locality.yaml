@@ -1,0 +1,39 @@
+# Internal traffic policy and traffic distribution.
+apiVersion: v1
+kind: Service
+metadata: {name: solo-local}
+spec:
+  internalTrafficPolicy: Local
+  selector: {app: solo}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: solo-cluster}
+spec:
+  selector: {app: solo}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-zone}
+spec:
+  trafficDistribution: PreferSameZone
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-node}
+spec:
+  trafficDistribution: PreferSameNode
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: solo-zone}
+spec:
+  trafficDistribution: PreferSameZone
+  selector: {app: solo}
+  ports: [{name: http, port: 80, targetPort: http}]

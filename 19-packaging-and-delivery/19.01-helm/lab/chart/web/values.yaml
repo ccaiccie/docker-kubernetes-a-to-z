@@ -1,0 +1,9 @@
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+greeting: hello
+service:
+  port: 80
+resources:
+  requests: {cpu: 10m, memory: 16Mi}

@@ -1,0 +1,19 @@
+# Configuration that doesn't exist: a Secret for an env var, and a bad image name.
+apiVersion: v1
+kind: Pod
+metadata: {name: missing-secret}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      env:
+        - name: DB_PASSWORD
+          valueFrom: {secretKeyRef: {name: db-credentials, key: password}}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: bad-registry}
+spec:
+  containers:
+    - {name: app, image: registry.invalid/team/app:1.4.2}

@@ -1,0 +1,90 @@
+# web: 3 nginx pods (named port http, Ready only while /healthz exists) behind a normal Service,
+# a headless Service, and a headless Service that also publishes not-ready pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          command: [sh, -c]
+          args:
+            - |
+              hostname > /usr/share/nginx/html/index.html
+              echo ok > /usr/share/nginx/html/healthz
+              exec nginx -g 'daemon off;'
+          ports: [{name: http, containerPort: 80}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 1
+            failureThreshold: 1
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-h}
+spec:
+  clusterIP: None
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-h-all}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: http}]
+---
+# A pod with its own hostname and subdomain, and the headless Service named after the subdomain.
+apiVersion: v1
+kind: Service
+metadata: {name: grp}
+spec:
+  clusterIP: None
+  selector: {role: grp}
+  ports: [{name: http, port: 80}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: db1, labels: {role: grp}}
+spec:
+  hostname: db-1
+  subdomain: grp
+  containers:
+    - {name: nginx, image: nginx:alpine}
+  terminationGracePeriodSeconds: 1
+---
+# The default DNS policy (ClusterFirst).
+apiVersion: v1
+kind: Pod
+metadata: {name: client}
+spec:
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: team}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client, namespace: team}
+spec:
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

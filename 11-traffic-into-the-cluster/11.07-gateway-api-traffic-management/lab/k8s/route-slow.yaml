@@ -1,0 +1,15 @@
+# The slow app answers after 3 s. One rule with a 1 s request timeout, one without.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: slow}
+spec:
+  parentRefs: [{name: shared}]
+  hostnames: [slow.example.test]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /with-timeout}}]
+      timeouts: {request: 1s}
+      filters: [{type: URLRewrite, urlRewrite: {path: {type: ReplaceFullPath, replaceFullPath: /slow}}}]
+      backendRefs: [{name: slow, port: 80}]
+    - matches: [{path: {type: PathPrefix, value: /no-timeout}}]
+      filters: [{type: URLRewrite, urlRewrite: {path: {type: ReplaceFullPath, replaceFullPath: /slow}}}]
+      backendRefs: [{name: slow, port: 80}]

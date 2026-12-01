@@ -1,0 +1,20 @@
+# Runs every minute; keeps the last 2 successful Jobs.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: report
+              image: alpine:latest
+              imagePullPolicy: IfNotPresent
+              command: ["sh", "-c", "echo report generated at $(date -u +%H:%M:%S)"]

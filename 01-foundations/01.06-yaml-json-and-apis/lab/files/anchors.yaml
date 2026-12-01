@@ -1,0 +1,10 @@
+defaults: &defaults
+  image: nginx:alpine
+  restart: always
+web:
+  <<: *defaults
+  port: 80
+api:
+  <<: *defaults
+  port: 8080
+  image: nginx:1.27-alpine

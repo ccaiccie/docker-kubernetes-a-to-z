@@ -1,0 +1,15 @@
+# Baseline tier: flip the cluster's default to "deny ingress from any namespace". Any namespace's own
+# NetworkPolicies are evaluated first and can allow what they need.
+apiVersion: policy.networking.k8s.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata: {name: baseline-default-deny}
+spec:
+  tier: Baseline
+  priority: 100
+  subject:
+    namespaces: {}
+  ingress:
+    - name: deny-from-all-namespaces
+      action: Deny
+      from:
+        - namespaces: {}

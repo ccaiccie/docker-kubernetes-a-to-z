@@ -1,0 +1,23 @@
+# Every Kubernetes object has the same four top-level parts you write:
+apiVersion: apps/v1          # which API group and version
+kind: Deployment             # which type of object
+metadata:                    # who it is: name, namespace, labels, annotations
+  name: obj-web
+  labels:
+    app: obj-web
+  annotations:
+    course.example/owner: "lesson 08.04"
+spec:                        # what you want (desired state)
+  replicas: 3
+  selector:
+    matchLabels:
+      app: obj-web
+  template:
+    metadata:
+      labels:
+        app: obj-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent

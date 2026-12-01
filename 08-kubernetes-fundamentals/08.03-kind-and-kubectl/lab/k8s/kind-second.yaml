@@ -1,0 +1,5 @@
+# A second, plain cluster, so there are two contexts to switch between.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane

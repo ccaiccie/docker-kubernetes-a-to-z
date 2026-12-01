@@ -1,0 +1,14 @@
+# Each value below looks like a string to a human.
+country: NO
+enabled: on
+answer: yes
+version: 1.10
+zip: 01234
+port: 8080
+# The same values, quoted.
+country_q: "NO"
+enabled_q: "on"
+answer_q: "yes"
+version_q: "1.10"
+zip_q: "01234"
+port_q: "8080"

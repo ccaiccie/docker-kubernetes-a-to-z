@@ -1,0 +1,4 @@
+# Anti-pattern 2: a build argument used by RUN is recorded in the image history.
+FROM alpine:latest
+ARG TOKEN
+RUN test -n "$TOKEN" && echo "downloaded dependencies with the token"

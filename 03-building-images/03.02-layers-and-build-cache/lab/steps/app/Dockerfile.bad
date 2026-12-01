@@ -1,0 +1,6 @@
+# BAD ORDER: copies everything first, so any source change re-runs the slow install.
+FROM alpine:latest
+WORKDIR /app
+COPY . .
+RUN ./install.sh
+CMD ["sh", "src/app.sh"]

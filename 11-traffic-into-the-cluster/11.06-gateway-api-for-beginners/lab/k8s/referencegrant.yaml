@@ -1,0 +1,7 @@
+# Owned by the "shared" namespace: lets HTTPRoutes in app-a reference Services here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata: {name: allow-app-a, namespace: shared}
+spec:
+  from: [{group: gateway.networking.k8s.io, kind: HTTPRoute, namespace: app-a}]
+  to: [{group: "", kind: Service}]

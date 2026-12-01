@@ -1,0 +1,22 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ssd-pod
+  labels: {app: ssd-pod}
+spec:
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {disktype: ssd}
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nvme-pod
+  labels: {app: nvme-pod}
+spec:
+  terminationGracePeriodSeconds: 0
+  nodeSelector: {disktype: nvme}
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}

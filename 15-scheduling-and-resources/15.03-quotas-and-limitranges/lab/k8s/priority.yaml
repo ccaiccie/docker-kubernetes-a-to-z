@@ -1,0 +1,19 @@
+# A high PriorityClass, and a quota in team-b that allows zero pods using it.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high
+value: 100000
+description: "for production-critical workloads"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: no-high-priority
+  namespace: team-b
+spec:
+  hard:
+    pods: "0"
+  scopeSelector:
+    matchExpressions:
+      - {scopeName: PriorityClass, operator: In, values: [high]}

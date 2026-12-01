@@ -1,0 +1,4 @@
+# Anti-pattern 4: COPY . copies whatever is in the build context, including .env files.
+FROM alpine:latest
+WORKDIR /app
+COPY . .

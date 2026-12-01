@@ -1,0 +1,21 @@
+# "It works on my machine": one replica, no probes, no requests, runs as root, no PDB, no policies.
+apiVersion: v1
+kind: Namespace
+metadata: {name: naive}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: naive}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: prod1-worker}
+      containers: [{name: web, image: nginx:alpine, imagePullPolicy: IfNotPresent, ports: [{containerPort: 80}]}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: naive}
+spec: {selector: {app: web}, ports: [{port: 80, targetPort: 80}]}

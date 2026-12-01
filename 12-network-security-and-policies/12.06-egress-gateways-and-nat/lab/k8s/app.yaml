@@ -1,0 +1,55 @@
+# apps: two clients, one per worker. egress: an nginx forward-style proxy pinned to egw1-worker,
+# the only way out once the policies are applied.
+apiVersion: v1
+kind: Namespace
+metadata: {name: apps}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: egress}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-1, namespace: apps, labels: {app: client}}
+spec:
+  nodeSelector: {kubernetes.io/hostname: egw1-worker}
+  containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-2, namespace: apps, labels: {app: client}}
+spec:
+  nodeSelector: {kubernetes.io/hostname: egw1-worker2}
+  containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: proxy-conf, namespace: egress}
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      location / { proxy_pass http://EXT_IP:80; proxy_set_header Host partner.example.test; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: proxy, namespace: egress}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: proxy}}
+  template:
+    metadata: {labels: {app: proxy}}
+    spec:
+      nodeSelector: {kubernetes.io/hostname: egw1-worker}
+      containers:
+        - name: proxy
+          image: nginx:alpine
+          ports: [{containerPort: 8080}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}]
+      volumes: [{name: conf, configMap: {name: proxy-conf}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: proxy, namespace: egress}
+spec: {selector: {app: proxy}, ports: [{port: 8080, targetPort: 8080}]}

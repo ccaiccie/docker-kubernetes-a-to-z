@@ -1,0 +1,1 @@
+{"name": "web", "replicas": 3, "ratio": 0.5, "enabled": true, "owner": null, "ports": [80, 443], "labels": {"app": "web"}}

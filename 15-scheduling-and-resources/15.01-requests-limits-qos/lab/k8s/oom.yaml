@@ -1,0 +1,12 @@
+# Allocates memory until something stops it: tail on /dev/zero never finds a newline, so it buffers forever.
+apiVersion: v1
+kind: Pod
+metadata: {name: hog}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, "echo starting; tail /dev/zero"]
+      resources:
+        requests: {memory: 32Mi}
+        limits: {memory: 64Mi}

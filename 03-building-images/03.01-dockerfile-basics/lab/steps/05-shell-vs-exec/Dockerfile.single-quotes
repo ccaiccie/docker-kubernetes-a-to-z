@@ -1,0 +1,3 @@
+FROM alpine:latest
+# Not valid JSON (single quotes), so Docker treats it as shell form.
+CMD ['echo', 'hi']

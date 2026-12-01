@@ -1,0 +1,11 @@
+# A Service finds its pods by label selector, not by name.
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-web
+spec:
+  selector:
+    app: shop
+    tier: web
+  ports:
+    - port: 80

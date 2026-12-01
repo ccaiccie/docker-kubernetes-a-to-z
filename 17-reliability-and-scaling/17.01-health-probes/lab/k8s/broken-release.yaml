@@ -1,0 +1,7 @@
+# A "new release" that never becomes ready: it no longer creates /tmp/ready.
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          command: [sh, -c, "exec nginx -g 'daemon off;'"]

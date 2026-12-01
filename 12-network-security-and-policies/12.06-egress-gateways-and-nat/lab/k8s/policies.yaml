@@ -1,0 +1,12 @@
+# apps may only reach DNS and the egress proxy. egress (the proxy) may reach DNS and the partner host.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: apps-egress, namespace: apps}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
+    - to: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: egress}}, podSelector: {matchLabels: {app: proxy}}}]
+      ports: [{protocol: TCP, port: 8080}]

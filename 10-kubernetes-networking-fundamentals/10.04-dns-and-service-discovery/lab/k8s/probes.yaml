@@ -1,0 +1,28 @@
+# Probe pods for the ndots tests: the cluster's usual search list and ndots:5, without the
+# node's own search domains (so results don't depend on your host's DNS settings), and the
+# same with ndots:1. KUBE_DNS_IP is filled in by lab.sh.
+apiVersion: v1
+kind: Pod
+metadata: {name: probe5}
+spec:
+  dnsPolicy: None
+  dnsConfig:
+    nameservers: [KUBE_DNS_IP]
+    searches: [default.svc.cluster.local, svc.cluster.local, cluster.local]
+    options: [{name: ndots, value: "5"}]
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: probe1}
+spec:
+  dnsPolicy: None
+  dnsConfig:
+    nameservers: [KUBE_DNS_IP]
+    searches: [default.svc.cluster.local, svc.cluster.local, cluster.local]
+    options: [{name: ndots, value: "1"}]
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

@@ -1,0 +1,3 @@
+FROM alpine:latest
+# sleep has no SIGTERM handler, and PID 1 ignores signals it doesn't handle.
+CMD ["sleep", "300"]

@@ -1,0 +1,120 @@
+# Two apps that answer "app=<name> host=<Host> uri=<request URI> lab=<X-Lab header>", a slow app
+# (answers after 3 s) and a flaky app (alternates 503 and 200), all in namespace default.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "app=$app host=$host uri=$request_uri lab=$http_x_lab\n"; }
+      set $app unknown;
+      include /etc/nginx/app/app.conf;
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-a}
+data: {app.conf: "set $app web-a;\n"}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-b}
+data: {app.conf: "set $app web-b;\n"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-a}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-a}}
+  template:
+    metadata: {labels: {app: web-a}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-a}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-a}
+spec: {selector: {app: web-a}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-b}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-b}}
+  template:
+    metadata: {labels: {app: web-b}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-b}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-b}
+spec: {selector: {app: web-b}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: test-servers}
+data:
+  slow.sh: |
+    #!/bin/sh
+    # one HTTP request per connection: read the headers, wait 3 s, answer
+    cr=$(printf '\r')
+    while read -r l; do case "$l" in ""|"$cr") break;; esac; done
+    sleep 3
+    printf 'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 9\r\nConnection: close\r\n\r\napp=slow\n'
+  flaky.sh: |
+    #!/bin/sh
+    # alternates 503 and 200, counting connections in /tmp/n
+    cr=$(printf '\r')
+    while read -r l; do case "$l" in ""|"$cr") break;; esac; done
+    n=$(( $(cat /tmp/n 2>/dev/null || echo 0) + 1 )); echo $n > /tmp/n
+    if [ $((n % 2)) = 1 ]; then s='503 Service Unavailable'; b='app=flaky-503'; else s='200 OK'; b='app=flaky-ok'; fi
+    printf 'HTTP/1.1 %s\r\nContent-Type: text/plain\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s\n' "$s" $(( ${#b} + 1 )) "$b"
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: slow, labels: {app: slow}}
+spec:
+  containers:
+    - name: c
+      image: alpine:latest
+      command: [nc, -lk, -p, "80", -e, /servers/slow.sh]
+      ports: [{containerPort: 80}]
+      volumeMounts: [{name: s, mountPath: /servers}]
+  volumes: [{name: s, configMap: {name: test-servers, defaultMode: 0755}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: slow}
+spec: {selector: {app: slow}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: flaky, labels: {app: flaky}}
+spec:
+  containers:
+    - name: c
+      image: alpine:latest
+      command: [nc, -lk, -p, "80", -e, /servers/flaky.sh]
+      ports: [{containerPort: 80}]
+      volumeMounts: [{name: s, mountPath: /servers}]
+  volumes: [{name: s, configMap: {name: test-servers, defaultMode: 0755}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: flaky}
+spec: {selector: {app: flaky}, ports: [{port: 80, targetPort: 80}]}
+

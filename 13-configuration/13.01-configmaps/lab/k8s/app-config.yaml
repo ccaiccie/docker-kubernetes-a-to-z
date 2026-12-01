@@ -1,0 +1,11 @@
+# Written in YAML: property-like keys and a file-like key.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-config}
+data:
+  APP_COLOR: blue
+  APP_MODE: production
+  settings.ini: |
+    [server]
+    port=8080
+    workers=4

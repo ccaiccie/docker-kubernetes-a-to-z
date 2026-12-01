@@ -1,0 +1,25 @@
+# A typical legacy Ingress NGINX object to translate with ingress2gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: legacy-app
+  namespace: app
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "30"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Legacy: true";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["app.example.com"]
+      secretName: app-tls
+  rules:
+    - host: app.example.com
+      http:
+        paths:
+          - path: /api/v[0-9]+
+            pathType: ImplementationSpecific
+            backend:
+              service: { name: app-v1, port: { number: 80 } }

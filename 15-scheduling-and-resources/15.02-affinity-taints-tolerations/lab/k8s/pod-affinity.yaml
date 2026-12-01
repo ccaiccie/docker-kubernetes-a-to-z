@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cache
+  labels: {app: cache}
+spec:
+  terminationGracePeriodSeconds: 0
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector: {matchLabels: {app: ssd-pod}}
+          topologyKey: kubernetes.io/hostname
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}

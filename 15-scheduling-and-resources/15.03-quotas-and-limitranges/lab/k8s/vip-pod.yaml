@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vip
+  namespace: team-b
+spec:
+  priorityClassName: high
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}

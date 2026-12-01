@@ -1,0 +1,11 @@
+# Requests more CPU than any node can offer.
+apiVersion: v1
+kind: Pod
+metadata: {name: too-big}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      resources:
+        requests: {cpu: "1000"}

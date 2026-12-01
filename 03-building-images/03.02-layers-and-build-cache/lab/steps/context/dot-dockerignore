@@ -1,0 +1,7 @@
+# Copied to .dockerignore by lab.sh for the second build.
+# Keep build junk, secrets and VCS data out of the build context.
+junk/
+.env
+.git/
+*.log
+Dockerfile

@@ -1,0 +1,29 @@
+# The other DNS policies.
+apiVersion: v1
+kind: Pod
+metadata: {name: pol-default}
+spec:
+  dnsPolicy: Default
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: pol-hostnet-clusterfirst}
+spec:
+  hostNetwork: true
+  dnsPolicy: ClusterFirst
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: pol-hostnet-withhostnet}
+spec:
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

@@ -1,0 +1,62 @@
+# A headless Service gives each pod its own DNS name: <pod>.<service>.<namespace>.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  clusterIP: None
+  selector: {app: web}
+  ports: [{port: 80}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: web
+spec:
+  serviceName: web
+  replicas: 3
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: app
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
+          env: [{name: VERSION, value: "1"}]
+          # Remembers its first boot on its own volume, counts boots, and serves both with nginx.
+          command:
+            - sh
+            - -c
+            - |
+              [ -f /data/first-boot ] || date -u +%Y-%m-%dT%H:%M:%S > /data/first-boot
+              echo "$(hostname)" >> /data/boots
+              echo "$(hostname) v$VERSION first-boot=$(cat /data/first-boot) boots=$(wc -l < /data/boots)" > /usr/share/nginx/html/index.html
+              exec nginx -g 'daemon off;'
+          ports: [{containerPort: 80}]
+          readinessProbe:
+            tcpSocket: {port: 80}
+            periodSeconds: 1
+          volumeMounts: [{name: data, mountPath: /data}]
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 64Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  containers:
+    - name: client
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

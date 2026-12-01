@@ -1,0 +1,12 @@
+# Allows pods labelled app=client to reach the web pods on TCP 80.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: web-allow-client}
+spec:
+  podSelector: {matchLabels: {app: web}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app: client}}
+      ports:
+        - {protocol: TCP, port: 80}

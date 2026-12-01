@@ -1,0 +1,34 @@
+# dev: may create pods and read their logs, but has no permission on Secrets.
+# lister: may only list Secrets.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: dev}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pod-runner}
+rules:
+  - {apiGroups: [""], resources: [pods], verbs: [create, get, list, delete]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: dev-pod-runner}
+subjects: [{kind: ServiceAccount, name: dev, namespace: default}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pod-runner}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: lister}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: secret-lister}
+rules:
+  - {apiGroups: [""], resources: [secrets], verbs: [list]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: lister-secret-lister}
+subjects: [{kind: ServiceAccount, name: lister, namespace: default}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: secret-lister}

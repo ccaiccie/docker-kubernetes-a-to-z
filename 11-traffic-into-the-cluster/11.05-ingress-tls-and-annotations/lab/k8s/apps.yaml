@@ -1,0 +1,90 @@
+# Three tiny apps that answer "app=<name> host=<Host header> uri=<request URI>".
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "app=$app host=$host uri=$request_uri\n"; }
+      set $app unknown;
+      include /etc/nginx/app/app.conf;
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-a}
+data: {app.conf: "set $app web-a;\n"}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-b}
+data: {app.conf: "set $app web-b;\n"}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-fallback}
+data: {app.conf: "set $app fallback;\n"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-a}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-a}}
+  template:
+    metadata: {labels: {app: web-a}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-a}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-a}
+spec: {selector: {app: web-a}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-b}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-b}}
+  template:
+    metadata: {labels: {app: web-b}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-b}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-b}
+spec: {selector: {app: web-b}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fallback}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: fallback}}
+  template:
+    metadata: {labels: {app: fallback}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-fallback}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: fallback}
+spec: {selector: {app: fallback}, ports: [{port: 80, targetPort: 80}]}

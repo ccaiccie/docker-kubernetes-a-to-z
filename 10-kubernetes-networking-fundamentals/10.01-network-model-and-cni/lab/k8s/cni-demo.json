@@ -1,0 +1,11 @@
+{
+  "cniVersion": "1.0.0",
+  "name": "demo-net",
+  "type": "ptp",
+  "ipMasq": false,
+  "ipam": {
+    "type": "host-local",
+    "ranges": [[{"subnet": "10.123.0.0/24"}]],
+    "routes": [{"dst": "0.0.0.0/0"}]
+  }
+}

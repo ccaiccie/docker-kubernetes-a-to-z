@@ -1,0 +1,1 @@
+{{ include "web.fullname" . }} is running {{ .Values.replicaCount }} replica(s), greeting "{{ .Values.greeting }}".

@@ -1,0 +1,20 @@
+# A self-signed root, a lab CA certificate signed by it, and an Issuer that signs with that CA.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: {name: selfsigned}
+spec: {selfSigned: {}}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: lab-ca, namespace: cert-manager}
+spec:
+  isCA: true
+  commonName: techtohire lab CA
+  secretName: lab-ca
+  privateKey: {algorithm: ECDSA, size: 256}
+  issuerRef: {name: selfsigned, kind: ClusterIssuer, group: cert-manager.io}
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: {name: lab-ca}
+spec: {ca: {secretName: lab-ca}}

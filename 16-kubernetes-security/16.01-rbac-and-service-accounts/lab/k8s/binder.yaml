@@ -1,0 +1,22 @@
+# jane may create RoleBindings in dev. Can she use that to make herself cluster-admin?
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: binding-manager
+  namespace: dev
+rules:
+  - apiGroups: [rbac.authorization.k8s.io]
+    resources: [rolebindings]
+    verbs: [create, get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jane-manages-bindings
+  namespace: dev
+subjects:
+  - {kind: User, name: jane, apiGroup: rbac.authorization.k8s.io}
+roleRef:
+  kind: Role
+  name: binding-manager
+  apiGroup: rbac.authorization.k8s.io

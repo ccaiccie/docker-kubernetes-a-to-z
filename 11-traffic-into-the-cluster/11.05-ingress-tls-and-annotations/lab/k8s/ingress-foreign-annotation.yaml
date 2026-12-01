@@ -1,0 +1,11 @@
+# An annotation written for a different controller (NGINX-style rewrite). Traefik doesn't read it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: foreign
+  annotations: {nginx.ingress.kubernetes.io/rewrite-target: /}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: rewrite.example.test
+      http: {paths: [{path: /app, pathType: Prefix, backend: {service: {name: web-b, port: {number: 80}}}}]}

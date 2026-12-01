@@ -1,0 +1,59 @@
+# A node agent: one pod on every node that the DaemonSet may run on.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+spec:
+  selector:
+    matchLabels: {app: node-agent}
+  template:
+    metadata:
+      labels: {app: node-agent}
+    spec:
+      containers:
+        - name: agent
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NODE
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          command: ["sh", "-c", "trap 'exit 0' TERM; echo agent running on $NODE; sleep 3600 & wait"]
+---
+# The same agent, also tolerating the control-plane taint.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent-all
+spec:
+  selector:
+    matchLabels: {app: node-agent-all}
+  template:
+    metadata:
+      labels: {app: node-agent-all}
+    spec:
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: agent
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]
+---
+# Only on nodes labelled disk=ssd.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ssd-agent
+spec:
+  selector:
+    matchLabels: {app: ssd-agent}
+  template:
+    metadata:
+      labels: {app: ssd-agent}
+    spec:
+      nodeSelector: {disk: ssd}
+      containers:
+        - name: agent
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "trap 'exit 0' TERM; sleep 3600 & wait"]

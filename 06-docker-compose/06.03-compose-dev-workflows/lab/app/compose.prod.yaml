@@ -1,0 +1,12 @@
+# Used explicitly: docker compose -f compose.yaml -f compose.prod.yaml ...
+services:
+  web:
+    image: dw-web:prod
+    ports:
+      - "127.0.0.1:8161:80"
+    restart: always
+
+  api:
+    image: dw-api:prod
+    restart: always
+    read_only: true

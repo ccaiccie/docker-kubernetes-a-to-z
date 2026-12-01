@@ -1,0 +1,87 @@
+# Six plain pods with labels, for practising selectors.
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-web-dev
+      labels:
+        app: shop
+        tier: web
+        env: dev
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-web-prod
+      labels:
+        app: shop
+        tier: web
+        env: prod
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-api-dev
+      labels:
+        app: shop
+        tier: api
+        env: dev
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-api-prod
+      labels:
+        app: shop
+        tier: api
+        env: prod
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-db-prod
+      labels:
+        app: shop
+        tier: db
+        env: prod
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: shop-cache
+      labels:
+        app: shop
+        tier: cache
+    spec:
+      containers:
+        - name: c
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "3600"]

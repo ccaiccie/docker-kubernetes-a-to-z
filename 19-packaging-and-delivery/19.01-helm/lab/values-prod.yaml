@@ -1,0 +1,4 @@
+replicaCount: 3
+greeting: hello from prod
+resources:
+  requests: {cpu: 20m, memory: 32Mi}

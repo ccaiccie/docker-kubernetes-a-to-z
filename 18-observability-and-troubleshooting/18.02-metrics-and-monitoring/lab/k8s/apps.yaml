@@ -1,0 +1,55 @@
+# busy: burns a little CPU so cAdvisor and metrics-server have something to show; it has a
+# readiness probe for the probe metrics. app-metrics: a tiny app that exposes its own counter in
+# Prometheus text format on :9100/metrics (busybox nc), the way an instrumented app would.
+apiVersion: v1
+kind: Pod
+metadata: {name: busy, labels: {app: busy}}
+spec:
+  nodeSelector: {kubernetes.io/hostname: mon1-worker}
+  containers:
+    - name: busy
+      image: alpine:latest
+      command: [sh, -c, "touch /tmp/ready; while true; do i=0; while [ $i -lt 20000 ]; do i=$((i+1)); done; sleep 0.2; done"]
+      readinessProbe: {exec: {command: [cat, /tmp/ready]}, periodSeconds: 2}
+      resources: {requests: {cpu: 50m, memory: 16Mi}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-metrics}
+data:
+  metrics.sh: |
+    #!/bin/sh
+    cr=$(printf '\r')
+    while read -r l; do case "$l" in ""|"$cr") break;; esac; done
+    n=$(( $(cat /tmp/n 2>/dev/null || echo 0) + 1 )); echo $n > /tmp/n
+    body="# HELP lab_scrapes_total Number of times this endpoint was scraped.
+    # TYPE lab_scrapes_total counter
+    lab_scrapes_total $n
+    # HELP lab_queue_depth Items waiting in a pretend queue.
+    # TYPE lab_queue_depth gauge
+    lab_queue_depth $(( n % 7 ))
+    "
+    printf 'HTTP/1.1 200 OK\r\nContent-Type: text/plain; version=0.0.4\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' "${#body}" "$body"
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: app-metrics, labels: {app: app-metrics}}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [nc, -lk, -p, "9100", -e, /scripts/metrics.sh]
+      ports: [{name: metrics, containerPort: 9100}]
+      volumeMounts: [{name: s, mountPath: /scripts}]
+  volumes: [{name: s, configMap: {name: app-metrics, defaultMode: 0755}}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: scraper, labels: {app: scraper}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+# Read access to /metrics, the way the docs grant it to Prometheus.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: metrics-reader}
+rules: [{nonResourceURLs: ["/metrics"], verbs: [get]}]

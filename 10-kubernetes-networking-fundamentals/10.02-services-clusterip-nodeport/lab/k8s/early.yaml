@@ -1,0 +1,8 @@
+# Created BEFORE the Service exists: the kubelet gives it no Service variables for "web".
+apiVersion: v1
+kind: Pod
+metadata: {name: early}
+spec:
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

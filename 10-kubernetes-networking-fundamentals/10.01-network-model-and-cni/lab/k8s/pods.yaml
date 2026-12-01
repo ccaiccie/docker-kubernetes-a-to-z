@@ -1,0 +1,64 @@
+# One nginx server and one client on worker 1, one client on worker 2.
+apiVersion: v1
+kind: Pod
+metadata: {name: server, labels: {app: server}}
+spec:
+  nodeName: net-worker
+  containers:
+    - name: nginx
+      image: nginx:alpine
+      ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-same, labels: {app: client}}
+spec:
+  nodeName: net-worker
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-other, labels: {app: client}}
+spec:
+  nodeName: net-worker2
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+# Two containers, one network namespace: they share an IP and localhost.
+apiVersion: v1
+kind: Pod
+metadata: {name: duo}
+spec:
+  nodeName: net-worker2
+  containers:
+    - name: web
+      image: nginx:alpine
+    - name: sidecar
+      image: alpine:latest
+      command: [sleep, "3600"]
+  terminationGracePeriodSeconds: 1
+---
+# Two web servers in one pod both want port 80: the second one can't have it.
+apiVersion: v1
+kind: Pod
+metadata: {name: clash}
+spec:
+  nodeName: net-worker2
+  containers:
+    - {name: first, image: nginx:alpine}
+    - {name: second, image: nginx:alpine}
+  terminationGracePeriodSeconds: 1
+---
+# hostNetwork: the pod uses the node's own network namespace and IP.
+apiVersion: v1
+kind: Pod
+metadata: {name: hostnet}
+spec:
+  nodeName: net-worker
+  hostNetwork: true
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

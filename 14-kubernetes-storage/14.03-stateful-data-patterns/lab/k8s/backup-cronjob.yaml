@@ -1,0 +1,35 @@
+# A nightly logical backup into a separate claim. The lab triggers it once by hand.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backups
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-backup
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: dump
+              image: postgres:15-alpine
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: pg, key: POSTGRES_PASSWORD}}
+              command: [sh, -c, 'f=/backups/shop-$(date +%Y%m%d-%H%M%S).sql; pg_dump -h pg-0.pg -U postgres shop > "$f" && ls -l "$f"']
+              volumeMounts:
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: backups
+              persistentVolumeClaim: {claimName: backups}

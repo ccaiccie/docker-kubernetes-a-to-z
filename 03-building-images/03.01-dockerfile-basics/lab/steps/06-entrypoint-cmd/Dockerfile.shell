@@ -1,0 +1,4 @@
+FROM alpine:latest
+# Shell-form ENTRYPOINT ignores CMD and any docker run arguments.
+ENTRYPOINT echo Hello,
+CMD ["world"]

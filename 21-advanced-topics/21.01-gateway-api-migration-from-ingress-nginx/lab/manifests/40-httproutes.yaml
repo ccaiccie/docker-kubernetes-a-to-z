@@ -1,0 +1,67 @@
+# Port 80: only redirect to HTTPS (301).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: http-to-https, namespace: app }
+spec:
+  parentRefs:
+    - { name: eg, namespace: infra, sectionName: http }
+  hostnames: ["app.example.com"]
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+# Port 443: canary header match, 90/10 split, response header, path rewrite.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: app-route, namespace: app }
+spec:
+  parentRefs:
+    - { name: eg, namespace: infra, sectionName: https }
+  hostnames: ["app.example.com"]
+  rules:
+    # Most specific: env: canary always goes to v2
+    - matches:
+        - headers:
+            - { type: Exact, name: env, value: canary }
+      backendRefs:
+        - { name: app-v2, port: 80 }
+    # /old-api/... is rewritten to /api/... before reaching v1
+    - matches:
+        - path: { type: PathPrefix, value: /old-api }
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplacePrefixMatch
+              replacePrefixMatch: /api
+      backendRefs:
+        - { name: app-v1, port: 80 }
+    # Default: weighted canary 90/10 + a response header
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      filters:
+        - type: ResponseHeaderModifier
+          responseHeaderModifier:
+            add:
+              - { name: x-served-by, value: gateway-eg }
+      backendRefs:
+        - { name: app-v1, port: 80, weight: 90 }
+        - { name: app-v2, port: 80, weight: 10 }
+      timeouts:
+        request: 10s
+        backendRequest: 3s
+---
+# Namespace "other" is not labeled -> the listeners must NOT accept this route.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: rogue, namespace: other }
+spec:
+  parentRefs:
+    - { name: eg, namespace: infra, sectionName: https }
+  hostnames: ["app.example.com"]
+  rules:
+    - backendRefs:
+        - { name: nothing-here, port: 80 }

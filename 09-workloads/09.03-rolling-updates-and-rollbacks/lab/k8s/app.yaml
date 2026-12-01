@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: roll
+  annotations:
+    kubernetes.io/change-cause: "v1: first release"
+spec:
+  replicas: 4
+  revisionHistoryLimit: 10
+  progressDeadlineSeconds: 30
+  selector:
+    matchLabels: {app: roll}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 25%, maxUnavailable: 25%}
+  template:
+    metadata:
+      labels: {app: roll}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: app
+          image: roll-app:v1
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 1
+            failureThreshold: 1
+          lifecycle:
+            preStop:
+              sleep: {seconds: 3}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: roll
+spec:
+  selector: {app: roll}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+spec:
+  containers:
+    - name: client
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

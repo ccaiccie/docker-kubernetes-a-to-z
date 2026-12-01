@@ -1,0 +1,17 @@
+# A Kubernetes Pod manifest, written in YAML.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  labels:
+    app: web
+    tier: frontend
+spec:
+  containers:
+    - name: web
+      image: nginx:alpine
+      ports:
+        - containerPort: 80
+      env:
+        - name: GREETING
+          value: "hello"

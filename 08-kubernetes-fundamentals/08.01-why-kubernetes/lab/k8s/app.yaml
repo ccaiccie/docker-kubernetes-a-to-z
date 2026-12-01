@@ -1,0 +1,58 @@
+# The whole application, declared once: three replicas of why-app behind a Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: why-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: why-app}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: why-app}
+    spec:
+      containers:
+        - name: app
+          image: why-app:v1
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          env:
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            periodSeconds: 1
+          # Keep serving for 3 s after removal starts, while the Service stops sending traffic here.
+          lifecycle:
+            preStop:
+              sleep: {seconds: 3}
+      # Move pods off a failed node after 10 s instead of the default 300 s (for the demo).
+      tolerations:
+        - {key: node.kubernetes.io/not-ready, operator: Exists, effect: NoExecute, tolerationSeconds: 10}
+        - {key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 10}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: why-app
+spec:
+  selector: {app: why-app}
+  ports: [{port: 80, targetPort: 8080}]
+---
+# A client inside the cluster that sends requests to the Service. It runs on the
+# control-plane node, so it keeps working when a worker node fails in step 7.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: why-client
+spec:
+  nodeSelector: {node-role.kubernetes.io/control-plane: ""}
+  tolerations:
+    - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+  containers:
+    - name: client
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

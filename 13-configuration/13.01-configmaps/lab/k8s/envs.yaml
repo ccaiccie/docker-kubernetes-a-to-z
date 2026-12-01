@@ -1,0 +1,17 @@
+# One Deployment manifest, applied unchanged to two namespaces that each have their own "settings".
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: greeter}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: greeter}}
+  template:
+    metadata: {labels: {app: greeter}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: sh
+          image: alpine:latest
+          command: [sh, -c, 'echo "mode=$APP_MODE db=$DATABASE_HOST"; sleep 3600']
+          envFrom:
+            - configMapRef: {name: settings}

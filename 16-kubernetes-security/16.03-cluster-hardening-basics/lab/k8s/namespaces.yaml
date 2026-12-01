@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: audit-demo
+  labels: {policy: enforced}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sandbox

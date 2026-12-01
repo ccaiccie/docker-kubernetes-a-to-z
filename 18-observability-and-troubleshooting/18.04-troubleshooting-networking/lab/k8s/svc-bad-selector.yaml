@@ -1,0 +1,7 @@
+# Bug 1: the selector says "wbe".
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  selector: {app: wbe}
+  ports: [{port: 80, targetPort: 80}]

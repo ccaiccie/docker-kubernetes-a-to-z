@@ -1,0 +1,16 @@
+# An init container that always fails: the app container never starts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-fails
+spec:
+  initContainers:
+    - name: check
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "echo 'required setting missing'; exit 1"]
+  containers:
+    - name: app
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

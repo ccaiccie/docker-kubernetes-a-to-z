@@ -1,0 +1,14 @@
+# Created by "dev", who cannot read Secrets: the pod reads one for them.
+apiVersion: v1
+kind: Pod
+metadata: {name: sneaky}
+spec:
+  restartPolicy: Never
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sh, -c, 'cat /s/password']
+      volumeMounts: [{name: s, mountPath: /s}]
+  volumes:
+    - name: s
+      secret: {secretName: db-creds}

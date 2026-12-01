@@ -1,0 +1,79 @@
+# Traefik Proxy v3.8 (image traefik:v3) as the Ingress controller, installed from plain YAML.
+# RBAC follows traefik/traefik v3.8 docs/content/reference/dynamic-configuration/kubernetes-crd-rbac.yml,
+# trimmed to the Ingress provider (no Traefik CRDs are used). Exposed by a LoadBalancer Service (MetalLB).
+apiVersion: v1
+kind: Namespace
+metadata: {name: traefik}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: traefik, namespace: traefik}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: traefik-ingress-controller}
+rules:
+  - apiGroups: [""]
+    resources: [services, secrets, nodes, configmaps]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, ingressclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses/status]
+    verbs: [update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: traefik-ingress-controller}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: traefik-ingress-controller}
+subjects: [{kind: ServiceAccount, name: traefik, namespace: traefik}]
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata: {name: traefik}
+spec: {controller: traefik.io/ingress-controller}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: traefik, namespace: traefik}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: traefik}}
+  template:
+    metadata: {labels: {app: traefik}}
+    spec:
+      serviceAccountName: traefik
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532}
+      containers:
+        - name: traefik
+          image: traefik:v3
+          imagePullPolicy: IfNotPresent
+          args:
+            - --entrypoints.web.address=:8000
+            - --entrypoints.websecure.address=:8443
+            - --providers.kubernetesingress=true
+            - --providers.kubernetesingress.ingressendpoint.publishedservice=traefik/traefik
+            - --ping=true
+            - --log.level=INFO
+          ports:
+            - {name: web, containerPort: 8000}
+            - {name: websecure, containerPort: 8443}
+          readinessProbe: {httpGet: {path: /ping, port: 8080}, periodSeconds: 2}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: traefik, namespace: traefik}
+spec:
+  type: LoadBalancer
+  selector: {app: traefik}
+  ports:
+    - {name: web, port: 80, targetPort: web}
+    - {name: websecure, port: 443, targetPort: websecure}

@@ -1,0 +1,9 @@
+# A typo in the podSelector: "wbe" instead of "web". Valid, accepted, and selects nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: web-isolate-typo, namespace: shop}
+spec:
+  podSelector: {matchLabels: {app: wbe}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: frontend}}}]

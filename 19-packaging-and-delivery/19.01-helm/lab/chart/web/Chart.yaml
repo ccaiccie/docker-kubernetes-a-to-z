@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: A tiny lab chart - one nginx Deployment, its Service and a ConfigMap.
+type: application
+version: 0.1.0
+appVersion: "1.0"

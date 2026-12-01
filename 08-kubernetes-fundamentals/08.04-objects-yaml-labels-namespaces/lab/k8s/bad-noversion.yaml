@@ -1,0 +1,5 @@
+# Missing apiVersion.
+kind: Deployment
+metadata:
+  name: obj-noversion
+spec: {}

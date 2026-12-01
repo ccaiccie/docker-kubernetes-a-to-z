@@ -1,0 +1,16 @@
+# A pod that refers to a ConfigMap in a different namespace: not possible.
+apiVersion: v1
+kind: Namespace
+metadata: {name: other}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: cross-ns, namespace: other}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      envFrom:
+        - configMapRef: {name: app-config}
+  terminationGracePeriodSeconds: 1

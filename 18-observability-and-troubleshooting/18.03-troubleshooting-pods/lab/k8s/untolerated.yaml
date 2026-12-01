@@ -1,0 +1,8 @@
+# Schedulable only on the one node, which the lab taints first.
+apiVersion: v1
+kind: Pod
+metadata: {name: untolerated}
+spec:
+  nodeSelector: {kubernetes.io/hostname: debug-control-plane}
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}

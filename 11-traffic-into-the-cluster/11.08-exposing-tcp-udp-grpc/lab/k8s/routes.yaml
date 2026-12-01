@@ -1,0 +1,31 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata: {name: tcp-echo}
+spec:
+  parentRefs: [{name: shared, sectionName: tcp}]
+  rules: [{backendRefs: [{name: tcp-echo, port: 7000}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TLSRoute
+metadata: {name: secure-web}
+spec:
+  parentRefs: [{name: shared, sectionName: tls-passthrough}]
+  hostnames: [pass.example.test]
+  rules: [{backendRefs: [{name: secure-web, port: 443}]}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata: {name: grpc}
+spec:
+  parentRefs: [{name: shared, sectionName: http}]
+  hostnames: [grpc.example.test]
+  rules:
+    - matches: [{method: {service: echo.v1.Echo, method: Say}}]
+      backendRefs: [{name: grpc-svc, port: 50051}]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: UDPRoute
+metadata: {name: udp}
+spec:
+  parentRefs: [{name: shared, sectionName: udp}]
+  rules: [{backendRefs: [{name: udp-svc, port: 5353}]}]

@@ -1,0 +1,4 @@
+FROM alpine:latest
+COPY run.sh /app/run.sh
+# Shell form with && : the shell has to stay alive to run the second command.
+CMD /app/run.sh && echo "app exited"

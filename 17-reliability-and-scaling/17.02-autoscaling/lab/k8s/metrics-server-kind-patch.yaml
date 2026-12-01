@@ -1,0 +1,14 @@
+# kind's kubelets use self-signed serving certificates, so metrics-server must skip verifying them.
+# Fine for a laptop lab; never do this in production.
+spec:
+  template:
+    spec:
+      containers:
+        - name: metrics-server
+          args:
+            - --cert-dir=/tmp
+            - --secure-port=10250
+            - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+            - --kubelet-use-node-status-port
+            - --metric-resolution=15s
+            - --kubelet-insecure-tls

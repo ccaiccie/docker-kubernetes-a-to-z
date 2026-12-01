@@ -1,0 +1,6 @@
+# kind v0.33.0 — default node image runs Kubernetes v1.37.0
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: gwlab
+nodes:
+  - role: control-plane

@@ -1,0 +1,15 @@
+# A disk-backed emptyDir with a 10Mi sizeLimit: the kubelet evicts the pod when it's exceeded.
+apiVersion: v1
+kind: Pod
+metadata: {name: capped}
+spec:
+  nodeName: vol-worker
+  restartPolicy: Never
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sh, -c, 'dd if=/dev/zero of=/cap/fill bs=1M count=20 2>/dev/null; echo wrote 20MiB; sleep 3600']
+      volumeMounts: [{name: cap, mountPath: /cap}]
+  volumes:
+    - {name: cap, emptyDir: {sizeLimit: 10Mi}}
+  terminationGracePeriodSeconds: 1

@@ -1,0 +1,18 @@
+# A ReplicaSet on its own: keep 3 pods with app=rs-demo running.
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: rs-demo}
+  template:
+    metadata:
+      labels: {app: rs-demo}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
+          env: [{name: COLOR, value: blue}]

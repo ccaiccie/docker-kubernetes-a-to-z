@@ -1,0 +1,4 @@
+# Anti-pattern 3: deleting a file in a later layer doesn't remove it from the earlier one.
+FROM alpine:latest
+COPY token.txt /tmp/token.txt
+RUN test -s /tmp/token.txt && echo "used the token" && rm /tmp/token.txt

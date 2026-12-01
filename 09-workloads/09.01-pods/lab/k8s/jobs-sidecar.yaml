@@ -1,0 +1,49 @@
+# The same Job twice: once with a classic sidecar (a second regular container),
+# once with a native sidecar (an init container with restartPolicy: Always).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-classic
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      volumes: [{name: logs, emptyDir: {}}]
+      containers:
+        - name: main
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts: [{name: logs, mountPath: /logs}]
+          command: ["sh", "-c", "for i in 1 2 3; do echo step $i >> /logs/job.log; sleep 1; done"]
+        - name: log-shipper
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts: [{name: logs, mountPath: /logs}]
+          # PID 1 must handle SIGTERM, or Kubernetes waits the full grace period (30 s) to stop it.
+          command: ["sh", "-c", "trap 'exit 0' TERM; touch /logs/job.log; tail -f /logs/job.log & wait"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-native
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      volumes: [{name: logs, emptyDir: {}}]
+      initContainers:
+        - name: log-shipper
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          volumeMounts: [{name: logs, mountPath: /logs}]
+          # PID 1 must handle SIGTERM, or Kubernetes waits the full grace period (30 s) to stop it.
+          command: ["sh", "-c", "trap 'exit 0' TERM; touch /logs/job.log; tail -f /logs/job.log & wait"]
+      containers:
+        - name: main
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          volumeMounts: [{name: logs, mountPath: /logs}]
+          command: ["sh", "-c", "for i in 1 2 3; do echo step $i >> /logs/job.log; sleep 1; done"]

@@ -1,0 +1,14 @@
+# Three clients hammering the web Service.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: load}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: load}}
+  template:
+    metadata: {labels: {app: load}}
+    spec:
+      containers:
+        - name: load
+          image: alpine:latest
+          command: [sh, -c, "while true; do wget -q -O /dev/null http://web; done"]

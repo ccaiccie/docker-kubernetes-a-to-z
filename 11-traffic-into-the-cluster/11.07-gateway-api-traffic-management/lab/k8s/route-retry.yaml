@@ -1,0 +1,13 @@
+# The flaky app alternates 503 and 200. /retry retries a 503 once more; /no-retry doesn't.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: retry}
+spec:
+  parentRefs: [{name: shared}]
+  hostnames: [flaky.example.test]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /retry}}]
+      retry: {attempts: 2, codes: [503]}
+      backendRefs: [{name: flaky, port: 80}]
+    - matches: [{path: {type: PathPrefix, value: /no-retry}}]
+      backendRefs: [{name: flaky, port: 80}]

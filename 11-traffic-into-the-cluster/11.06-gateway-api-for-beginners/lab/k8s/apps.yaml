@@ -1,0 +1,134 @@
+# Namespaces: infra (the Gateway, owned by the platform team), app-a (allowed to attach routes),
+# app-b (not allowed until labelled), shared (a Service other namespaces want to use).
+apiVersion: v1
+kind: Namespace
+metadata: {name: infra}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: app-a, labels: {shared-gateway-access: "true"}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: app-b}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: shared}
+---
+# Three tiny apps that answer "app=<name> host=<Host header> uri=<request URI>".
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf, namespace: app-a}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "app=$app host=$host uri=$request_uri\n"; }
+      set $app unknown;
+      include /etc/nginx/app/app.conf;
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-a, namespace: app-a}
+data: {app.conf: "set $app web-a;\n"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-a, namespace: app-a}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-a}}
+  template:
+    metadata: {labels: {app: web-a}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-a}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-a, namespace: app-a}
+spec: {selector: {app: web-a}, ports: [{port: 80, targetPort: 80}]}
+---
+# Three tiny apps that answer "app=<name> host=<Host header> uri=<request URI>".
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf, namespace: app-b}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "app=$app host=$host uri=$request_uri\n"; }
+      set $app unknown;
+      include /etc/nginx/app/app.conf;
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-b, namespace: app-b}
+data: {app.conf: "set $app web-b;\n"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-b, namespace: app-b}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-b}}
+  template:
+    metadata: {labels: {app: web-b}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-b}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-b, namespace: app-b}
+spec: {selector: {app: web-b}, ports: [{port: 80, targetPort: 80}]}
+---
+# Three tiny apps that answer "app=<name> host=<Host header> uri=<request URI>".
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: echo-conf, namespace: shared}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { default_type text/plain; return 200 "app=$app host=$host uri=$request_uri\n"; }
+      set $app unknown;
+      include /etc/nginx/app/app.conf;
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: app-web-c, namespace: shared}
+data: {app.conf: "set $app web-c;\n"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web-c, namespace: shared}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web-c}}
+  template:
+    metadata: {labels: {app: web-c}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{containerPort: 80}]
+          volumeMounts: [{name: conf, mountPath: /etc/nginx/conf.d}, {name: app, mountPath: /etc/nginx/app}]
+      volumes: [{name: conf, configMap: {name: echo-conf}}, {name: app, configMap: {name: app-web-c}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web-c, namespace: shared}
+spec: {selector: {app: web-c}, ports: [{port: 80, targetPort: 80}]}

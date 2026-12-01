@@ -1,0 +1,82 @@
+# Five work items, at most two at a time.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-parallel
+spec:
+  completions: 5
+  parallelism: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "echo working on $(hostname); sleep 3"]
+---
+# Always fails: retried until backoffLimit is used up.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-fails
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "echo cannot reach the database; exit 1"]
+---
+# Takes too long: stopped by activeDeadlineSeconds.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-slow
+spec:
+  activeDeadlineSeconds: 10
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "trap 'exit 0' TERM; sleep 600 & wait"]
+---
+# Cleans itself up 5 s after it finishes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-ttl
+spec:
+  ttlSecondsAfterFinished: 5
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "echo done"]
+---
+# Indexed: each pod gets its own JOB_COMPLETION_INDEX.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-indexed
+spec:
+  completions: 4
+  parallelism: 4
+  completionMode: Indexed
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: work
+          image: alpine:latest
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "echo processing shard $JOB_COMPLETION_INDEX of 4"]

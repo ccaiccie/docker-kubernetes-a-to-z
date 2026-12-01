@@ -1,0 +1,7 @@
+# GOOD ORDER: things that change rarely first, things that change often last.
+FROM alpine:latest
+WORKDIR /app
+COPY deps.txt install.sh ./
+RUN ./install.sh
+COPY src/ ./src/
+CMD ["sh", "src/app.sh"]

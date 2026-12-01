@@ -1,0 +1,20 @@
+# Two containers in one pod: they share the network (localhost) and an emptyDir volume.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: duo
+  labels: {app: duo}
+spec:
+  volumes:
+    - name: html
+      emptyDir: {}
+  containers:
+    - name: web
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent
+      volumeMounts: [{name: html, mountPath: /usr/share/nginx/html}]
+    - name: writer
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      volumeMounts: [{name: html, mountPath: /html}]
+      command: ["sh", "-c", "while true; do echo \"written by the writer container at $(date +%T)\" > /html/index.html; sleep 1; done"]

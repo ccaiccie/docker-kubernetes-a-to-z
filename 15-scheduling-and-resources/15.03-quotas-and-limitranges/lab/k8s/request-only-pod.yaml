@@ -1,0 +1,13 @@
+# Requests 700m but sets no limit: the LimitRange's default limit (500m) would be lower.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: request-only
+  namespace: team-a
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      resources:
+        requests: {cpu: 700m}

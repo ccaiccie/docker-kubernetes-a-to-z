@@ -1,0 +1,11 @@
+# ONE from element with both selectors: pods with role=tester IN namespaces with env=dev.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: dev-testers, namespace: prod}
+spec:
+  podSelector: {matchLabels: {app: web}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {env: dev}}
+          podSelector: {matchLabels: {role: tester}}

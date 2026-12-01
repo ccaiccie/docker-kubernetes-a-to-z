@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: consumer}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      env:
+        - name: DB_PASSWORD
+          valueFrom: {secretKeyRef: {name: db-creds, key: password}}
+      volumeMounts:
+        - {name: creds, mountPath: /etc/creds, readOnly: true}
+    - name: other
+      image: alpine:latest
+      command: [sleep, "3600"]
+  volumes:
+    - name: creds
+      secret: {secretName: db-creds, defaultMode: 0400}
+  terminationGracePeriodSeconds: 1

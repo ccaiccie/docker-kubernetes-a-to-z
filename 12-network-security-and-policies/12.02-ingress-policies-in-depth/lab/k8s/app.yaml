@@ -1,0 +1,58 @@
+# prod: web (nginx on 80, plus a "metrics" nginx on 8080) and a local client.
+# dev: a client and a tester. monitoring: a scraper.
+apiVersion: v1
+kind: Namespace
+metadata: {name: prod, labels: {env: prod}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: dev, labels: {env: dev}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: monitoring, labels: {env: ops}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: prod}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          ports: [{name: http, containerPort: 80}]
+        - name: metrics
+          image: nginx:alpine
+          command: [sh, -c, "sed -i 's/listen  *80;/listen 8080;/; s/listen  *\\[::\\]:80;/listen [::]:8080;/' /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+          ports: [{name: metrics, containerPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: prod}
+spec:
+  selector: {app: web}
+  ports: [{name: http, port: 80, targetPort: 80}, {name: metrics, port: 8080, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: local-client, namespace: prod, labels: {role: client}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client, namespace: dev, labels: {role: client}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: tester, namespace: dev, labels: {role: tester}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: scraper, namespace: monitoring, labels: {role: scraper}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}

@@ -1,0 +1,3 @@
+FROM nginx:alpine
+# Setting ENTRYPOINT resets the CMD inherited from the base image to empty.
+ENTRYPOINT ["/docker-entrypoint.sh"]

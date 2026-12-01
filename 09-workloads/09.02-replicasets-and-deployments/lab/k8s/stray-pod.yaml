@@ -1,0 +1,11 @@
+# A bare pod that happens to carry the ReplicaSet's label.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stray
+  labels: {app: rs-demo}
+spec:
+  containers:
+    - name: web
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent

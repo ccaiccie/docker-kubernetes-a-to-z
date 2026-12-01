@@ -1,0 +1,12 @@
+# ConfigMap values in the command line: Kubernetes expands $(VAR) itself, before any shell runs.
+apiVersion: v1
+kind: Pod
+metadata: {name: cmd-pod}
+spec:
+  restartPolicy: Never
+  containers:
+    - name: echo
+      image: alpine:latest
+      command: [echo, "color=$(APP_COLOR) mode=$(APP_MODE) missing=$(NOT_DEFINED)"]
+      envFrom:
+        - configMapRef: {name: app-config}

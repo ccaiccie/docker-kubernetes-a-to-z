@@ -1,0 +1,3 @@
+FROM alpine:latest
+# Create, use and delete inside ONE RUN: the file never lands in any layer.
+RUN head -c 30000000 /dev/urandom > /big.bin && sha256sum /big.bin > /big.sha256 && rm /big.bin

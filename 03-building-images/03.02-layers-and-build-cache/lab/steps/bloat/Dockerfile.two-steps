@@ -1,0 +1,4 @@
+FROM alpine:latest
+# Creates 30 MB in one layer, deletes it in the next. The image does NOT shrink.
+RUN head -c 30000000 /dev/urandom > /big.bin
+RUN rm /big.bin

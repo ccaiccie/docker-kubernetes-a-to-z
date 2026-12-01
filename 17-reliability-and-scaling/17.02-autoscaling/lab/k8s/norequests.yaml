@@ -1,0 +1,25 @@
+# A Deployment without CPU requests, and an HPA that tries to use CPU utilization.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: bare}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: bare}}
+  template:
+    metadata: {labels: {app: bare}}
+    spec:
+      containers:
+        - {name: web, image: nginx:alpine}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: bare}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: bare}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 50}

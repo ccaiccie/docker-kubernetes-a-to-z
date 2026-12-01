@@ -1,0 +1,7 @@
+# Every pod in prod is isolated for ingress. Nothing is allowed yet.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny-ingress, namespace: prod}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

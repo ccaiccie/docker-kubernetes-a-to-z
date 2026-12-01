@@ -1,0 +1,7 @@
+# Selects the web pods for ingress, allows nothing: web is now isolated for ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: web-isolate}
+spec:
+  podSelector: {matchLabels: {app: web}}
+  policyTypes: [Ingress]

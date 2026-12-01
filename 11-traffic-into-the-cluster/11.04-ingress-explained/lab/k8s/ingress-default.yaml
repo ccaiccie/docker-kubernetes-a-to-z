@@ -1,0 +1,7 @@
+# No rules: only a defaultBackend, for requests that match no other rule.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: catch-all}
+spec:
+  ingressClassName: traefik
+  defaultBackend: {service: {name: fallback, port: {number: 80}}}

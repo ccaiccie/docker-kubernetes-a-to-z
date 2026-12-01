@@ -1,0 +1,22 @@
+# A Role: read pods in namespace dev. A RoleBinding: give it to the user jane.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: dev
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jane-reads-pods
+  namespace: dev
+subjects:
+  - {kind: User, name: jane, apiGroup: rbac.authorization.k8s.io}
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io

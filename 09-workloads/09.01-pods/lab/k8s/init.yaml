@@ -1,0 +1,25 @@
+# Two init containers run one after the other before the app starts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-demo
+spec:
+  volumes:
+    - name: config
+      emptyDir: {}
+  initContainers:
+    - name: make-config
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      volumeMounts: [{name: config, mountPath: /config}]
+      command: ["sh", "-c", "echo 'greeting=hello from an init container' > /config/app.conf"]
+    - name: wait-for-db
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "until getent hosts pod-db; do echo waiting for pod-db; sleep 1; done"]
+  containers:
+    - name: app
+      image: alpine:latest
+      imagePullPolicy: IfNotPresent
+      volumeMounts: [{name: config, mountPath: /config}]
+      command: ["sh", "-c", "cat /config/app.conf; sleep 3600"]

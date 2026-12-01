@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata: {name: web-np}
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports:
+    - {name: http, port: 80, targetPort: http, nodePort: 30080}
+---
+# no nodePort given: the control plane picks one
+apiVersion: v1
+kind: Service
+metadata: {name: web-np-auto}
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports:
+    - {name: http, port: 80, targetPort: http}

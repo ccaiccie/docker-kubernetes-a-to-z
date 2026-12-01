@@ -1,0 +1,7 @@
+# A TLS Secret without tls.key: the API server checks required keys for built-in types.
+apiVersion: v1
+kind: Secret
+metadata: {name: bad-tls}
+type: kubernetes.io/tls
+stringData:
+  tls.crt: "not a certificate"

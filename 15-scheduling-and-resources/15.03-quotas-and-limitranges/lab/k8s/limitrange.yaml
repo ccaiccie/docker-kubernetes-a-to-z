@@ -1,0 +1,13 @@
+# Defaults and bounds for every container in team-a.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-defaults
+  namespace: team-a
+spec:
+  limits:
+    - type: Container
+      defaultRequest: {cpu: 100m, memory: 128Mi}
+      default: {cpu: 500m, memory: 256Mi}
+      max: {cpu: "1", memory: 512Mi}
+      min: {cpu: 50m, memory: 32Mi}

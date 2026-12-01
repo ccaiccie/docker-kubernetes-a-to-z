@@ -1,0 +1,12 @@
+# cert-manager's ingress-shim sees the annotation and the tls section and creates a Certificate.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: secure
+  annotations: {cert-manager.io/cluster-issuer: lab-ca}
+spec:
+  ingressClassName: traefik
+  tls: [{hosts: [secure.example.test], secretName: secure-tls}]
+  rules:
+    - host: secure.example.test
+      http: {paths: [{path: /, pathType: Prefix, backend: {service: {name: web-a, port: {number: 80}}}}]}

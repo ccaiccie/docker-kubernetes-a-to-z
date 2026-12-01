@@ -1,0 +1,48 @@
+# The same spec on two different nodes: each sees its own node's directory.
+apiVersion: v1
+kind: Pod
+metadata: {name: host-a}
+spec:
+  nodeName: vol-worker
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"], volumeMounts: [{name: h, mountPath: /host}]}
+  volumes:
+    - {name: h, hostPath: {path: /srv/hostdemo, type: DirectoryOrCreate}}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: host-b}
+spec:
+  nodeName: vol-control-plane
+  tolerations: [{operator: Exists}]
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"], volumeMounts: [{name: h, mountPath: /host}]}
+  volumes:
+    - {name: h, hostPath: {path: /srv/hostdemo, type: DirectoryOrCreate}}
+  terminationGracePeriodSeconds: 1
+---
+# type: File for a path that doesn't exist: the pod can't start.
+apiVersion: v1
+kind: Pod
+metadata: {name: host-missing}
+spec:
+  nodeName: vol-worker
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"], volumeMounts: [{name: h, mountPath: /f}]}
+  volumes:
+    - {name: h, hostPath: {path: /srv/does-not-exist.conf, type: File}}
+  terminationGracePeriodSeconds: 1
+---
+# Why hostPath is dangerous: a read-only view of the kubelet's credential directory.
+apiVersion: v1
+kind: Pod
+metadata: {name: host-peek}
+spec:
+  nodeName: vol-worker
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"], volumeMounts: [{name: pki, mountPath: /kubelet-pki, readOnly: true}, {name: sock, mountPath: /run/containerd.sock}]}
+  volumes:
+    - {name: pki, hostPath: {path: /var/lib/kubelet/pki, type: Directory}}
+    - {name: sock, hostPath: {path: /run/containerd/containerd.sock, type: Socket}}
+  terminationGracePeriodSeconds: 1

@@ -1,0 +1,9 @@
+# Read automatically by "docker compose" when no -f is given: development settings.
+services:
+  web:
+    ports:
+      - "127.0.0.1:8160:80"
+
+  api:
+    environment:
+      LOG_LEVEL: debug

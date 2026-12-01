@@ -1,0 +1,4 @@
+FROM alpine:latest
+# ENTRYPOINT is the fixed executable, CMD supplies default arguments.
+ENTRYPOINT ["echo", "Hello,"]
+CMD ["world"]

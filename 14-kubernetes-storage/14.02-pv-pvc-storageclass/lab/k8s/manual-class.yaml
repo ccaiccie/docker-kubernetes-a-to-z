@@ -1,0 +1,8 @@
+# A StorageClass with no provisioner: claims in this class only bind to PVs an admin created.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: manual
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: Immediate
+reclaimPolicy: Retain

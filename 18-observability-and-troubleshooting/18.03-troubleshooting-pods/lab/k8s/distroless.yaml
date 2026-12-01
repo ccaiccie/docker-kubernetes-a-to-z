@@ -1,0 +1,7 @@
+# A container with no shell and no tools at all: the pause image.
+apiVersion: v1
+kind: Pod
+metadata: {name: no-shell}
+spec:
+  containers:
+    - {name: app, image: "registry.k8s.io/pause:3.10", imagePullPolicy: Never}

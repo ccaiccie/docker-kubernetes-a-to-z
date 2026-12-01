@@ -1,0 +1,15 @@
+# medium: Memory is tmpfs, and what you write counts against the container's memory limit.
+apiVersion: v1
+kind: Pod
+metadata: {name: ramdisk}
+spec:
+  nodeName: vol-worker
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      resources: {limits: {memory: 64Mi}}
+      volumeMounts: [{name: ram, mountPath: /ram}]
+  volumes:
+    - {name: ram, emptyDir: {medium: Memory}}
+  terminationGracePeriodSeconds: 1

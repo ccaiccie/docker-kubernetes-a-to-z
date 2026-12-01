@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: writer
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: pv-worker
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, "date +%s > /data/created; echo hello-from-writer > /data/note; sleep 3600"]
+      volumeMounts:
+        - {name: data, mountPath: /data}
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data

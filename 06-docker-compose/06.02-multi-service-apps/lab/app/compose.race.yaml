@@ -1,0 +1,29 @@
+# The same api and db, but depends_on in its short form: "started" is not "ready".
+name: ms-race
+
+services:
+  api:
+    image: ms-api
+    env_file: api.env
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    depends_on: [db]
+    restart: "no"
+
+  db:
+    image: postgres:${POSTGRES_TAG}
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - race-data:/var/lib/postgresql/data
+
+volumes:
+  race-data:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

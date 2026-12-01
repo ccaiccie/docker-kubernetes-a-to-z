@@ -1,0 +1,12 @@
+# Two containers: one writes to stdout and stderr every second, one writes to a file nobody reads.
+apiVersion: v1
+kind: Pod
+metadata: {name: chatty}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, 'i=0; while true; do i=$((i+1)); echo "out line $i"; echo "err line $i" >&2; sleep 1; done']
+    - name: filelogger
+      image: alpine:latest
+      command: [sh, -c, 'while true; do date >> /var/log/app.log; sleep 1; done']

@@ -1,0 +1,9 @@
+# "Don't take my database down without talking to me": no voluntary evictions at all.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pg
+spec:
+  maxUnavailable: 0
+  selector:
+    matchLabels: {app: pg}

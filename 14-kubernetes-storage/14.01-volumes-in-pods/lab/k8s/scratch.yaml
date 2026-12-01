@@ -1,0 +1,14 @@
+# One file in the container's own filesystem, one in an emptyDir.
+apiVersion: v1
+kind: Pod
+metadata: {name: scratch}
+spec:
+  nodeName: vol-worker
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sh, -c, 'trap "exit 1" TERM; sleep 3600 & wait']
+      volumeMounts: [{name: cache, mountPath: /cache}]
+  volumes:
+    - {name: cache, emptyDir: {}}
+  terminationGracePeriodSeconds: 1

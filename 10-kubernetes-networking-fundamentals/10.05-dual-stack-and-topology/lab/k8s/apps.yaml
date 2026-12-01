@@ -1,0 +1,56 @@
+# web: 4 nginx pods spread over both zones (they answer with their pod name, on IPv4 and IPv6);
+# solo: 1 pod, only in zone-a; and one client pod per zone.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      topologySpreadConstraints:
+        - {maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: DoNotSchedule, labelSelector: {matchLabels: {app: web}}}
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          command: [sh, -c, 'hostname > /usr/share/nginx/html/index.html && exec /docker-entrypoint.sh nginx -g "daemon off;"']
+          ports: [{name: http, containerPort: 80}]
+          readinessProbe: {tcpSocket: {port: http}, periodSeconds: 1}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: solo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: solo}}
+  template:
+    metadata: {labels: {app: solo}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      nodeSelector: {topology.kubernetes.io/zone: zone-a}
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          command: [sh, -c, 'hostname > /usr/share/nginx/html/index.html && exec /docker-entrypoint.sh nginx -g "daemon off;"']
+          ports: [{name: http, containerPort: 80}]
+          readinessProbe: {tcpSocket: {port: http}, periodSeconds: 1}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-a}
+spec:
+  nodeSelector: {topology.kubernetes.io/zone: zone-a}
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client-b}
+spec:
+  nodeSelector: {topology.kubernetes.io/zone: zone-b}
+  containers:
+    - {name: sh, image: alpine:latest, command: [sleep, "3600"]}
+  terminationGracePeriodSeconds: 1

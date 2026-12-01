@@ -1,0 +1,18 @@
+# First matching rule wins.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: [RequestReceived]
+rules:
+  # Secrets: who touched which one, never the contents.
+  - level: Metadata
+    resources: [{group: "", resources: [secrets]}]
+  # ConfigMaps in the demo namespace: full request and response bodies.
+  - level: RequestResponse
+    namespaces: [audit-demo]
+    resources: [{group: "", resources: [configmaps]}]
+  # Deployments in the demo namespace (to see admission policy annotations).
+  - level: Metadata
+    namespaces: [audit-demo]
+    resources: [{group: apps, resources: [deployments]}]
+  # Everything else: nothing.
+  - level: None

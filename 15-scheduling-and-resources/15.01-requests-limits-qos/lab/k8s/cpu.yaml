@@ -1,0 +1,23 @@
+# Two busy loops: one limited to 200m CPU, one unlimited.
+apiVersion: v1
+kind: Pod
+metadata: {name: spin-limited}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, "while :; do :; done"]
+      resources:
+        requests: {cpu: 100m}
+        limits: {cpu: 200m}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: spin-free}
+spec:
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sh, -c, "while :; do :; done"]
+      resources:
+        requests: {cpu: 100m}

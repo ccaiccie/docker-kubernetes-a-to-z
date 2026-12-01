@@ -1,0 +1,10 @@
+# app-a's route sends /shared to a Service in another namespace. Needs a ReferenceGrant there.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: route-cross, namespace: app-a}
+spec:
+  parentRefs: [{name: shared, namespace: infra}]
+  hostnames: [a.example.test]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /shared}}]
+      backendRefs: [{name: web-c, namespace: shared, port: 80}]

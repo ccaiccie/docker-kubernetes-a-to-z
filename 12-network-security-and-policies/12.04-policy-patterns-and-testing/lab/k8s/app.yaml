@@ -1,0 +1,53 @@
+# shop: web (2 replicas) with its real caller "frontend", an "intruder", and a TCP stream pair
+# (streamer sends a line every second to whoever connects; listener stays connected).
+apiVersion: v1
+kind: Namespace
+metadata: {name: shop}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: shop}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec: {containers: [{name: web, image: nginx:alpine, ports: [{name: http, containerPort: 80}]}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: shop}
+spec: {selector: {app: web}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: frontend, namespace: shop, labels: {app: frontend}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: intruder, namespace: shop, labels: {app: intruder}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: streamer, namespace: shop, labels: {app: streamer}}
+spec:
+  containers:
+    - name: c
+      image: alpine:latest
+      command: [sh, -c, "while true; do (i=0; while true; do i=$((i+1)); echo line-$i; sleep 1; done) | nc -l -p 9000; done"]
+      ports: [{containerPort: 9000}]
+    - name: http      # a second server in the same pod, to test NEW connections
+      image: nginx:alpine
+      ports: [{containerPort: 80}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: streamer, namespace: shop}
+spec: {selector: {app: streamer}, ports: [{port: 9000, targetPort: 9000}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: listener, namespace: shop, labels: {app: listener}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}

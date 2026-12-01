@@ -1,0 +1,5 @@
+# Connectivity tests as code, checked by ./test-policies.sh
+# from-pod   host       port  expect
+frontend     web        80    open
+intruder     web        80    closed
+frontend     streamer   80    closed

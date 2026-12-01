@@ -1,0 +1,78 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: plain
+spec:
+
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: as-user
+spec:
+  securityContext: {runAsUser: 1000, runAsGroup: 3000, fsGroup: 2000}
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      volumeMounts: [{name: data, mountPath: /data}]
+  volumes: [{name: data, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nonroot-only
+spec:
+  securityContext: {runAsNonRoot: true}
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: readonly
+spec:
+
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      securityContext: {readOnlyRootFilesystem: true}
+      volumeMounts: [{name: tmp, mountPath: /tmp}]
+  volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened
+spec:
+
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: {drop: [ALL]}
+        seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: privileged
+spec:
+
+  containers:
+    - name: app
+      image: alpine:latest
+      command: [sleep, "3600"]
+      securityContext: {privileged: true}

@@ -1,0 +1,36 @@
+# The base file: what the application IS. Production-safe defaults.
+name: dw
+
+services:
+  web:
+    image: dw-web
+    build: ./web
+    depends_on: [api]
+    develop:
+      watch:
+        - action: sync
+          path: ./web/site
+          target: /usr/share/nginx/html
+          ignore:
+            - "*.md"
+
+  api:
+    image: dw-api
+    build: ./api
+    environment:
+      LOG_LEVEL: info
+    develop:
+      watch:
+        - action: rebuild
+          path: ./api
+
+  debug:
+    image: alpine:latest
+    command: ["sleep", "infinity"]
+    profiles: [debug]
+
+  smoke:
+    image: alpine:latest
+    command: ["sh", "-c", "wget -qO- http://web/ | grep -q 'Dev Workflows' && wget -qO- http://web/api/ | grep -q '^api ' && echo 'smoke test passed'"]
+    depends_on: [web]
+    profiles: [test]

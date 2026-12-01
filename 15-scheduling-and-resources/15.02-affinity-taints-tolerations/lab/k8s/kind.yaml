@@ -1,0 +1,10 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker          # sched-worker: zone a, SSD
+    labels: {topology.kubernetes.io/zone: zone-a, disktype: ssd}
+  - role: worker          # sched-worker2: zone a
+    labels: {topology.kubernetes.io/zone: zone-a}
+  - role: worker          # sched-worker3: zone b
+    labels: {topology.kubernetes.io/zone: zone-b}

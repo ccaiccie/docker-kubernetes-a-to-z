@@ -1,0 +1,9 @@
+# A canary: 90% to web-a (stable), 10% to web-b (canary).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: {name: split}
+spec:
+  parentRefs: [{name: shared}]
+  hostnames: [split.example.test]
+  rules:
+    - backendRefs: [{name: web-a, port: 80, weight: 90}, {name: web-b, port: 80, weight: 10}]

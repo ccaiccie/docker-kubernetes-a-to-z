@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: infra
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: certs
+---
+# Labeled: routes here may attach to the shared Gateway (allowedRoutes Selector)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: app
+  labels:
+    shared-gateway-access: "true"
+---
+# NOT labeled: a route here must be rejected by the Gateway's listeners
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: other

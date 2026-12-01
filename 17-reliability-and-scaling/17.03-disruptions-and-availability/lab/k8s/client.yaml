@@ -1,0 +1,9 @@
+# Calls a Service 10 times a second and prints OK or FAIL for each request.
+apiVersion: v1
+kind: Pod
+metadata: {name: client}
+spec:
+  containers:
+    - name: client
+      image: alpine:latest
+      command: [sh, -c, "sleep 3600"]

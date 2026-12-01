@@ -1,0 +1,16 @@
+# One Gateway, four listeners, each on a Traefik entrypoint port.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: {name: shared, namespace: default}
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - {name: http, protocol: HTTP, port: 8000, allowedRoutes: {namespaces: {from: Same}}}
+    - name: tls-passthrough
+      protocol: TLS
+      port: 8443
+      hostname: "*.example.test"
+      tls: {mode: Passthrough}
+      allowedRoutes: {namespaces: {from: Same}}
+    - {name: tcp, protocol: TCP, port: 9000, allowedRoutes: {namespaces: {from: Same}}}
+    - {name: udp, protocol: UDP, port: 9001, allowedRoutes: {namespaces: {from: Same}}}

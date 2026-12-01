@@ -1,0 +1,17 @@
+# The docs' example use: a content manager writes files that a web server serves.
+apiVersion: v1
+kind: Pod
+metadata: {name: shared}
+spec:
+  nodeName: vol-worker
+  containers:
+    - name: writer
+      image: alpine:latest
+      command: [sh, -c, 'i=0; while true; do i=$((i+1)); echo "update $i from writer" > /out/index.html; sleep 1; done']
+      volumeMounts: [{name: www, mountPath: /out}]
+    - name: web
+      image: nginx:alpine
+      volumeMounts: [{name: www, mountPath: /usr/share/nginx/html, readOnly: true}]
+  volumes:
+    - {name: www, emptyDir: {}}
+  terminationGracePeriodSeconds: 1

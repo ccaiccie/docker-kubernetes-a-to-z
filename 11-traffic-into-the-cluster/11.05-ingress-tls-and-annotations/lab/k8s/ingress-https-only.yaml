@@ -1,0 +1,15 @@
+# Traefik-specific annotations: serve this Ingress on the websecure entrypoint only, with TLS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: https-only
+  annotations:
+    cert-manager.io/cluster-issuer: lab-ca
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls: [{hosts: [only.example.test], secretName: only-tls}]
+  rules:
+    - host: only.example.test
+      http: {paths: [{path: /, pathType: Prefix, backend: {service: {name: web-b, port: {number: 80}}}}]}

@@ -1,0 +1,26 @@
+# A ServiceAccount for an app, a pod that uses it, and a pod that opts out of the token.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app
+  namespace: dev
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app
+  namespace: dev
+spec:
+  serviceAccountName: app
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-token
+  namespace: dev
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - {name: app, image: alpine:latest, command: [sleep, "3600"]}

@@ -1,0 +1,12 @@
+# A Deployment whose pod template does not meet restricted.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: legacy}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: legacy}}
+  template:
+    metadata: {labels: {app: legacy}}
+    spec:
+      containers:
+        - {name: app, image: alpine:latest, command: [sleep, "3600"]}

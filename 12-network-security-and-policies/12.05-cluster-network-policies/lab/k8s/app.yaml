@@ -1,0 +1,37 @@
+# Three tenants. tenant-a runs web; tenant-b and tenant-c each run a client.
+apiVersion: v1
+kind: Namespace
+metadata: {name: tenant-a}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: tenant-b}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: tenant-c}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web, namespace: tenant-a}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata: {labels: {app: web}}
+    spec: {containers: [{name: web, image: nginx:alpine, ports: [{containerPort: 80}]}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web, namespace: tenant-a}
+spec: {selector: {app: web}, ports: [{port: 80, targetPort: 80}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client, namespace: tenant-b, labels: {app: client}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: client, namespace: tenant-c, labels: {app: client}}
+spec: {containers: [{name: c, image: alpine:latest, command: [sleep, "3600"]}]}

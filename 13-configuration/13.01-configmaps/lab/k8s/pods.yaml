@@ -1,0 +1,64 @@
+# env: the whole ConfigMap with envFrom, and single keys with valueFrom
+apiVersion: v1
+kind: Pod
+metadata: {name: env-pod}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      envFrom:
+        - configMapRef: {name: app-config}
+      env:
+        - name: COLOR
+          valueFrom: {configMapKeyRef: {name: app-config, key: APP_COLOR}}
+  terminationGracePeriodSeconds: 1
+---
+# volume: every key a file, one key via subPath, and a projection of only some keys
+apiVersion: v1
+kind: Pod
+metadata: {name: vol-pod}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      volumeMounts:
+        - {name: all, mountPath: /config, readOnly: true}
+        - {name: all, mountPath: /etc/app/settings.ini, subPath: settings.ini}
+        - {name: some, mountPath: /some, readOnly: true}
+  volumes:
+    - name: all
+      configMap: {name: app-config}
+    - name: some
+      configMap:
+        name: app-config
+        items: [{key: settings.ini, path: conf/app.ini}]
+  terminationGracePeriodSeconds: 1
+---
+# a required key that doesn't exist, and the same key marked optional
+apiVersion: v1
+kind: Pod
+metadata: {name: missing-key}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      env:
+        - name: DB_HOST
+          valueFrom: {configMapKeyRef: {name: app-config, key: DB_HOST}}
+  terminationGracePeriodSeconds: 1
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: optional-key}
+spec:
+  containers:
+    - name: sh
+      image: alpine:latest
+      command: [sleep, "3600"]
+      env:
+        - name: DB_HOST
+          valueFrom: {configMapKeyRef: {name: app-config, key: DB_HOST, optional: true}}
+  terminationGracePeriodSeconds: 1
